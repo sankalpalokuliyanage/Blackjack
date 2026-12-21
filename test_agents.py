@@ -30,3 +30,14 @@ class AgentTests(unittest.TestCase):
         self.assertAlmostEqual(a.q[s][1], 0.4)
         a.update(s, 1, -1, (22, 4, False), True)
         self.assertAlmostEqual(a.q[s][1], -0.3)
+
+    def test_sarsa_selected_action(self):
+        a = agents.SARSAAgent(alpha=1)
+        s, new = (12, 4, False), (19, 4, False)
+        a.q[new] = [0.8, -0.7]
+        a.update(s, 1, 0, new, False, 1)
+        self.assertEqual(a.q[s][1], -0.7)
+        a.update(s, 0, 1, s, True)
+        self.assertEqual(a.q[s][0], 1)
+        with self.assertRaises(ValueError):
+            a.update(s, 1, 0, new, False)

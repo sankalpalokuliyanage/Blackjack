@@ -66,3 +66,12 @@ class QLearningAgent(TabularAgent):
         # A bust can exceed 21 and has no Q-table row.
         target = reward if done else reward + self.future(next_state, next_action)
         self.q[state][action] += self.alpha * (target - self.q[state][action])
+
+
+class SARSAAgent(QLearningAgent):
+    """Use the action selected by the current policy, including exploration."""
+
+    def future(self, state, action):
+        if action is None:
+            raise ValueError("SARSA needs the selected next action.")
+        return self.q[state][action]
