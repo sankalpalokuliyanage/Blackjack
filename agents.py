@@ -48,3 +48,21 @@ class MonteCarloAgent(TabularAgent):
                 n = self.counts[state][action]
                 self.q[state][action] += (remaining - self.q[state][action]) / n
             remaining -= reward
+
+
+class QLearningAgent(TabularAgent):
+    """One-step updates with gamma = 1 for short, finite hands."""
+
+    def __init__(self, epsilon=0.1, seed=None, alpha=0.05):
+        super().__init__(epsilon, seed)
+        if not 0 < alpha <= 1:
+            raise ValueError("alpha must be in (0, 1]")
+        self.alpha = alpha
+
+    def future(self, state, action):
+        return max(self.q[state])
+
+    def update(self, state, action, reward, next_state, done, next_action=None):
+        # A bust can exceed 21 and has no Q-table row.
+        target = reward if done else reward + self.future(next_state, next_action)
+        self.q[state][action] += self.alpha * (target - self.q[state][action])
